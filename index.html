@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sand Battery — Interactive Energy Storage Explorer</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0d0d1a" />
+  <meta name="description" content="Interactive tools for exploring sand-based thermal energy storage: retention, emissions, P2H2P efficiency, and food-processing ROI." />
+
+  <!-- iOS home-screen support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SandBattery" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════  NAV  ═══════════════════════════ -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">SandBattery</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#calculator">Calculator</a></li>
+      <li><a href="#emissions">Emissions</a></li>
+      <li><a href="#p2h2p">P2H2P</a></li>
+      <li><a href="#food">Food Industry</a></li>
+    </ul>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">☰</button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#hero" class="mob-link">Home</a>
+  <a href="#how-it-works" class="mob-link">How It Works</a>
+  <a href="#calculator" class="mob-link">Calculator</a>
+  <a href="#emissions" class="mob-link">Emissions</a>
+  <a href="#p2h2p" class="mob-link">P2H2P</a>
+  <a href="#food" class="mob-link">Food Industry</a>
+</div>
+
+<!-- ═══════════════════════════  HERO  ═══════════════════════════ -->
+<section id="hero">
+  <canvas id="sandCanvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Thermal Energy Storage</div>
+    <h1 class="hero-title">The World's Simplest<br><span class="accent">Grid-Scale Battery</span></h1>
+    <p class="hero-sub">Sand. Heat. Stored for months. Based on the Polar Night Energy sand battery system — explore how bulk granular minerals can store renewable energy at industrial scale.</p>
+    <div class="hero-stats">
+      <div class="stat-pill"><span class="stat-num">90%+</span><span class="stat-label">Round-trip efficiency</span></div>
+      <div class="stat-pill"><span class="stat-num">500–650°C</span><span class="stat-label">Operating temperature</span></div>
+      <div class="stat-pill"><span class="stat-num">60%</span><span class="stat-label">CO₂e reduction</span></div>
+    </div>
+    <a href="#how-it-works" class="hero-cta">Explore the System ↓</a>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  HOW IT WORKS  ═══════════════════════════ -->
+<section id="how-it-works" class="section">
+  <div class="container">
+    <div class="section-eyebrow">The Technology</div>
+    <h2 class="section-title">How a Sand Battery Works</h2>
+    <p class="section-intro">A sand battery converts surplus electrical energy into high-temperature heat, stores it inside a large insulated silo filled with granular mineral media, and releases it on demand as district heat or electricity.</p>
+
+    <div class="cycle-diagram" id="cycleDiagram">
+      <div class="cycle-stage" data-stage="0">
+        <div class="stage-icon">⚡</div>
+        <div class="stage-body">
+          <div class="stage-label">Step 1 — Charge</div>
+          <div class="stage-title">Surplus Electricity In</div>
+          <div class="stage-desc">Wind and solar overproduction is routed to resistive heating elements inside the silo, raising air to 400–650 °C.</div>
+        </div>
+      </div>
+      <div class="cycle-arrow">→</div>
+      <div class="cycle-stage" data-stage="1">
+        <div class="stage-icon">🪨</div>
+        <div class="stage-body">
+          <div class="stage-label">Step 2 — Store</div>
+          <div class="stage-title">Heat Absorbed by Sand</div>
+          <div class="stage-desc">Hot air circulates through embedded pipe networks, transferring thermal energy to 2,400+ tonnes of packed granular mineral media.</div>
+        </div>
+      </div>
+      <div class="cycle-arrow">→</div>
+      <div class="cycle-stage" data-stage="2">
+        <div class="stage-icon">🌡️</div>
+        <div class="stage-body">
+          <div class="stage-label">Step 3 — Retain</div>
+          <div class="stage-title">Passive Heat Hold</div>
+          <div class="stage-desc">Low thermal conductivity of the sand medium means energy is retained for weeks or months with minimal passive losses.</div>
+        </div>
+      </div>
+      <div class="cycle-arrow">→</div>
+      <div class="cycle-stage" data-stage="3">
+        <div class="stage-icon">🏘️</div>
+        <div class="stage-body">
+          <div class="stage-label">Step 4 — Discharge</div>
+          <div class="stage-title">Heat Out to Grid</div>
+          <div class="stage-desc">Circulating air re-absorbs stored heat, passes through an air-to-water exchanger, and supplies district heating networks or P2H2P turbines.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="materials-grid">
+      <div class="material-card">
+        <div class="mat-icon">🏖️</div>
+        <h3>Silica Sand</h3>
+        <p>Most abundant storage medium. Low thermal conductivity provides excellent passive insulation. Ideal for very long-duration storage (months).</p>
+        <div class="mat-badge">k ≈ 0.25–0.35 W/m·K</div>
+      </div>
+      <div class="material-card">
+        <div class="mat-icon">🪨</div>
+        <h3>Crushed Soapstone</h3>
+        <p>Higher specific heat and faster charge transfer than sand. Regionally abundant in Finland. Preferred where faster charge cycles are needed.</p>
+        <div class="mat-badge">Cp ≈ 0.98 kJ/kg·K</div>
+      </div>
+      <div class="material-card">
+        <div class="mat-icon">🔵</div>
+        <h3>Ceramic Beads</h3>
+        <p>Manufactured media offering controlled grain size and high-temperature stability. Used in P2H2P configurations requiring temperatures above 700°C.</p>
+        <div class="mat-badge">T<sub>max</sub> up to 1,000°C</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  CALCULATOR  ═══════════════════════════ -->
+<section id="calculator" class="section section-alt">
+  <div class="container">
+    <div class="section-eyebrow">Interactive Tool</div>
+    <h2 class="section-title">Thermal Retention Calculator</h2>
+    <p class="section-intro">Adjust silo dimensions and storage medium to project energy capacity and how long your sand battery retains heat before losing 50% of its stored energy.</p>
+
+    <div class="calc-layout">
+      <div class="calc-controls">
+        <div class="control-group">
+          <label>Silo Height <span class="unit-badge">metres</span></label>
+          <div class="slider-row">
+            <input type="range" id="siloHeight" min="4" max="30" value="6" step="0.5" />
+            <span class="slider-val" id="siloHeightVal">6 m</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>Silo Diameter <span class="unit-badge">metres</span></label>
+          <div class="slider-row">
+            <input type="range" id="siloDiam" min="4" max="30" value="14" step="0.5" />
+            <span class="slider-val" id="siloDiamVal">14 m</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>Storage Medium</label>
+          <div class="seg-control" id="mediumSeg">
+            <button class="seg-btn" data-medium="sand">Sand</button>
+            <button class="seg-btn active" data-medium="soapstone">Soapstone</button>
+            <button class="seg-btn" data-medium="ceramic">Ceramic</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>Charge Temperature <span class="unit-badge">°C</span></label>
+          <div class="slider-row">
+            <input type="range" id="chargeTemp" min="200" max="1000" value="400" step="10" />
+            <span class="slider-val" id="chargeTempVal">400°C</span>
+          </div>
+        </div>
+
+        <div class="results-box">
+          <div class="result-item">
+            <span class="res-label">Sand Volume</span>
+            <span class="res-val" id="resVolume">—</span>
+          </div>
+          <div class="result-item">
+            <span class="res-label">Estimated Mass</span>
+            <span class="res-val" id="resMass">—</span>
+          </div>
+          <div class="result-item">
+            <span class="res-label">Total Energy Stored</span>
+            <span class="res-val" id="resEnergy">—</span>
+          </div>
+          <div class="result-item highlight-result">
+            <span class="res-label">50% Retention Period</span>
+            <span class="res-val" id="resRetention">—</span>
+          </div>
+          <div class="result-item">
+            <span class="res-label">Annual CO₂e Avoided</span>
+            <span class="res-val" id="resCO2">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-chart-wrap">
+        <div class="chart-title">Energy Retention Over Time</div>
+        <canvas id="retentionChart"></canvas>
+        <div class="chart-note">Time shown in months. Decay follows a logarithmic heat-loss model (passive losses only, no discharge), calibrated to the report's benchmark silos.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  EMISSIONS  ═══════════════════════════ -->
+<section id="emissions" class="section">
+  <div class="container">
+    <div class="section-eyebrow">Environmental Impact</div>
+    <h2 class="section-title">Emissions Impact Dashboard</h2>
+    <p class="section-intro">Configure a deployment scenario to see projected CO₂e reductions, gas displacement, and scale impact against EU targets.</p>
+
+    <div class="emissions-layout">
+      <div class="emi-controls">
+        <div class="control-group">
+          <label>Deployment Scale</label>
+          <div class="seg-control" id="scaleSeg">
+            <button class="seg-btn active" data-scale="district">District</button>
+            <button class="seg-btn" data-scale="city">City</button>
+            <button class="seg-btn" data-scale="regional">Regional</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>Current Heating Fuel</label>
+          <div class="seg-control" id="fuelSeg">
+            <button class="seg-btn active" data-fuel="gas">Natural Gas</button>
+            <button class="seg-btn" data-fuel="coal">Coal</button>
+            <button class="seg-btn" data-fuel="oil">Fuel Oil</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>Annual Heat Demand <span class="unit-badge">GWh/year</span></label>
+          <div class="slider-row">
+            <input type="range" id="heatDemand" min="5" max="500" value="40" step="5" />
+            <span class="slider-val" id="heatDemandVal">40 GWh/yr</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>Sand Battery Displacement Rate</label>
+          <div class="slider-row">
+            <input type="range" id="displaceRate" min="10" max="95" value="80" step="5" />
+            <span class="slider-val" id="displaceRateVal">80%</span>
+          </div>
+        </div>
+
+        <div class="emi-results">
+          <div class="emi-stat">
+            <div class="emi-num" id="emiCO2">—</div>
+            <div class="emi-lbl">Tonnes CO₂e saved / year</div>
+          </div>
+          <div class="emi-stat">
+            <div class="emi-num" id="emiGas">—</div>
+            <div class="emi-lbl">GWh fossil fuel displaced</div>
+          </div>
+          <div class="emi-stat">
+            <div class="emi-num" id="emiPct">—</div>
+            <div class="emi-lbl">% of 2030 EU forest equivalent</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="emi-chart-wrap">
+        <div class="chart-title">Before vs After Deployment</div>
+        <canvas id="emissionsChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  P2H2P  ═══════════════════════════ -->
+<section id="p2h2p" class="section section-alt">
+  <div class="container">
+    <div class="section-eyebrow">Advanced Configuration</div>
+    <h2 class="section-title">Power-to-Heat-to-Power Explorer</h2>
+    <p class="section-intro">P2H2P systems convert stored thermal energy back into electricity. Explore how operating temperature and system scale affect electrical and combined efficiency — based on the Valkeakoski pilot (2025–2027).</p>
+
+    <div class="p2h2p-layout">
+      <div class="p2h2p-controls">
+        <div class="control-group">
+          <label>Operating Temperature <span class="unit-badge">°C</span></label>
+          <div class="slider-row">
+            <input type="range" id="p2h2pTemp" min="400" max="1000" value="700" step="10" />
+            <span class="slider-val" id="p2h2pTempVal">700°C</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>System Capacity <span class="unit-badge">MW</span></label>
+          <div class="slider-row">
+            <input type="range" id="p2h2pCap" min="1" max="50" value="10" step="1" />
+            <span class="slider-val" id="p2h2pCapVal">10 MW</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>CHP Heat Recovery</label>
+          <div class="seg-control" id="chpSeg">
+            <button class="seg-btn active" data-chp="yes">Enabled</button>
+            <button class="seg-btn" data-chp="no">Disabled</button>
+          </div>
+        </div>
+
+        <div class="p2h2p-gauges">
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 120 70" class="gauge-svg" id="elecGaugeSvg">
+              <path d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="#2a2a3a" stroke-width="10"/>
+              <path d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="#f0a500" stroke-width="10" stroke-dasharray="173" stroke-dashoffset="173" id="elecGaugePath" stroke-linecap="round"/>
+            </svg>
+            <div class="gauge-val" id="elecEffVal">—</div>
+            <div class="gauge-lbl">Electrical Efficiency</div>
+          </div>
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 120 70" class="gauge-svg" id="chpGaugeSvg">
+              <path d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="#2a2a3a" stroke-width="10"/>
+              <path d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="#4caf88" stroke-width="10" stroke-dasharray="173" stroke-dashoffset="173" id="chpGaugePath" stroke-linecap="round"/>
+            </svg>
+            <div class="gauge-val" id="chpEffVal">—</div>
+            <div class="gauge-lbl">CHP Total Efficiency</div>
+          </div>
+        </div>
+
+        <div class="results-box">
+          <div class="result-item">
+            <span class="res-label">Electrical Output</span>
+            <span class="res-val" id="p2h2pElecOut">—</span>
+          </div>
+          <div class="result-item">
+            <span class="res-label">Heat Output (CHP)</span>
+            <span class="res-val" id="p2h2pHeatOut">—</span>
+          </div>
+          <div class="result-item highlight-result">
+            <span class="res-label">Homes Powered</span>
+            <span class="res-val" id="p2h2pHomes">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p2h2p-chart-wrap">
+        <div class="chart-title">Efficiency vs. Temperature Curve</div>
+        <canvas id="p2h2pChart"></canvas>
+        <div class="chart-note">Electrical efficiency follows Carnot-based scaling. CHP efficiency plateaus near 90% above 700°C.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  FOOD INDUSTRY  ═══════════════════════════ -->
+<section id="food" class="section">
+  <div class="container">
+    <div class="section-eyebrow">Industry Application</div>
+    <h2 class="section-title">Food Processing ROI Calculator</h2>
+    <p class="section-intro">Sand batteries are well-suited to industrial food operations that require sustained heat for pasteurization, sterilization, drying, and steam cleaning. Enter your facility's parameters to calculate impact.</p>
+
+    <div class="food-layout">
+      <div class="food-controls">
+        <div class="control-group">
+          <label>Annual Steam Production <span class="unit-badge">GWh/year</span></label>
+          <div class="slider-row">
+            <input type="range" id="foodSteam" min="5" max="200" value="40" step="5" />
+            <span class="slider-val" id="foodSteamVal">40 GWh/yr</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>Sand Battery Capacity <span class="unit-badge">MW</span></label>
+          <div class="slider-row">
+            <input type="range" id="foodBatCap" min="1" max="20" value="10" step="1" />
+            <span class="slider-val" id="foodBatCapVal">10 MW</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>Gas Price <span class="unit-badge">€/MWh</span></label>
+          <div class="slider-row">
+            <input type="range" id="gasPrice" min="30" max="150" value="60" step="5" />
+            <span class="slider-val" id="gasPriceVal">€60/MWh</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>Electricity Price (off-peak) <span class="unit-badge">€/MWh</span></label>
+          <div class="slider-row">
+            <input type="range" id="elecPrice" min="5" max="60" value="20" step="5" />
+            <span class="slider-val" id="elecPriceVal">€20/MWh</span>
+          </div>
+        </div>
+
+        <div class="food-results">
+          <div class="food-kpi">
+            <div class="kpi-val" id="foodDisplace">—</div>
+            <div class="kpi-lbl">Gas displaced / year</div>
+          </div>
+          <div class="food-kpi">
+            <div class="kpi-val" id="foodSaving">—</div>
+            <div class="kpi-lbl">Annual cost saving</div>
+          </div>
+          <div class="food-kpi">
+            <div class="kpi-val" id="foodPayback">—</div>
+            <div class="kpi-lbl">Estimated payback</div>
+          </div>
+          <div class="food-kpi">
+            <div class="kpi-val" id="foodCO2">—</div>
+            <div class="kpi-lbl">Tonnes CO₂e / year avoided</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="food-chart-wrap">
+        <div class="chart-title">Cost Breakdown: Gas vs. Sand Battery</div>
+        <canvas id="foodChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════  FOOTER  ═══════════════════════════ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">SandBattery Explorer</span>
+    </div>
+    <p class="footer-note">Based on research by Polar Night Energy and the technical report <em>"Sustainable Renewable Energy Storage Using Sand-Based Thermal Energy Storage Systems"</em> — Bahçeşehir University, 2025. Built as an open educational tool. <a href="https://github.com" class="footer-link">View on GitHub ↗</a></p>
+    <p class="footer-note" style="margin-top:0.5rem;opacity:0.5;font-size:0.75rem;">All calculations are illustrative estimates based on published literature and design parameters. Not for engineering specification.</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+
+<!-- ═══════════════════  PWA: install banner  ═══════════════════ -->
+<div id="installBanner" class="install-banner">
+  <div class="install-text">
+    <span class="install-icon">◈</span>
+    <span>Install this app on your device for offline use</span>
+  </div>
+  <div class="install-actions">
+    <button id="installBtn" class="install-yes">Install</button>
+    <button id="installDismiss" class="install-no" aria-label="Dismiss">✕</button>
+  </div>
+</div>
+
+<!-- iOS install hint (Safari has no install button) -->
+<div id="iosHint" class="ios-hint">
+  <div class="ios-hint-inner">
+    <span class="install-icon">◈</span>
+    <span>To install: tap the Share button <strong>⎙</strong> then <strong>"Add to Home Screen"</strong></span>
+    <button id="iosDismiss" class="install-no" aria-label="Dismiss">✕</button>
+  </div>
+</div>
+
+<script>
+  // ── Register service worker ──────────────────────────────────────
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js')
+        .catch(err => console.log('Service worker registration failed:', err));
+    });
+  }
+
+  // ── Android / Chrome install prompt ──────────────────────────────
+  let deferredPrompt = null;
+  const banner   = document.getElementById('installBanner');
+  const installBtn = document.getElementById('installBtn');
+  const dismissBtn = document.getElementById('installDismiss');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!localStorage.getItem('installDismissed')) {
+      banner.classList.add('show');
+    }
+  });
+
+  installBtn.addEventListener('click', async () => {
+    banner.classList.remove('show');
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+    }
+  });
+
+  dismissBtn.addEventListener('click', () => {
+    banner.classList.remove('show');
+    localStorage.setItem('installDismissed', '1');
+  });
+
+  // ── iOS Safari hint (no beforeinstallprompt support) ─────────────
+  (function iosInstallHint() {
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = ('standalone' in navigator) && navigator.standalone;
+    if (isIOS && !isStandalone && !localStorage.getItem('iosHintDismissed')) {
+      const hint = document.getElementById('iosHint');
+      setTimeout(() => hint.classList.add('show'), 2500);
+      document.getElementById('iosDismiss').addEventListener('click', () => {
+        hint.classList.remove('show');
+        localStorage.setItem('iosHintDismissed', '1');
+      });
+    }
+  })();
+</script>
+</body>
+</html>
